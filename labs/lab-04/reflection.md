@@ -1,0 +1,3 @@
+It set the monthly budget as null if nothing was entered, so you could even just use the app as something to keep track of your expenses
+It gave examples for what to put in notes (under added expenses), and if I got over the budget with an expense it won't allow me to add it (I might change this)
+Unfortunately didn't have time for someone to look at it, but I didn't like that I couldn't add an expense that was over budget
