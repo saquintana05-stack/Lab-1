@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- PRESENTATION LAYER: what the student sees. It holds no data itself; app.js
+     fetches messages from the Express API and draws them here. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Budget Message Wall</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <p class="eyebrow">Student Expense Tracker</p>
+      <h1>Message Wall</h1>
+      <p class="muted">Share a budgeting tip, ask a question, or celebrate staying under budget.</p>
+    </header>
+
+    <section class="card" aria-labelledby="post-heading">
+      <h2 id="post-heading">Post a message</h2>
+      <form id="message-form" novalidate>
+        <div class="row">
+          <label class="field">
+            <span>Name</span>
+            <input id="author" name="author" maxlength="40" autocomplete="nickname" required />
+          </label>
+          <label class="field field-tag">
+            <span>Type</span>
+            <select id="tag" name="tag">
+              <option>Tip</option>
+              <option>Question</option>
+              <option>Win</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Message</span>
+          <textarea id="body" name="body" rows="3" maxlength="280" required
+            placeholder="e.g. Buying groceries for the week on Sunday saved me $30 this month."></textarea>
+        </label>
+        <div class="form-footer">
+          <span id="count" class="muted small" aria-live="polite">0 / 280</span>
+          <button type="submit" id="submit">Post to wall</button>
+        </div>
+        <p id="status" class="status" role="status" hidden></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="wall-heading">
+      <div class="wall-header">
+        <h2 id="wall-heading">Recent messages</h2>
+        <span id="total" class="muted small"></span>
+      </div>
+      <ul id="wall" class="wall"></ul>
+      <p id="empty" class="muted empty" hidden>No messages yet. Be the first to post.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
