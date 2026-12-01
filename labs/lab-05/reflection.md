@@ -1,0 +1,3 @@
+After clicking "post," my message is submitted to the web, then a request is made and runs steps to register it, then SQL assigns itself to it, a response is then made in the server, and then the response turns into an object I can view on the message board
+Maybe my budgets made in general? Security wise, it isn't good for someones personal finances to be stored on the web without some protection. 
+It suggests that big systems take longer to takedown than say my own app. My app has very little components compared to something like an airline site or a ESPN that contains mass amount of data. 
