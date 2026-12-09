@@ -1,0 +1,3 @@
+1. My partner's review caught the fact that the text might be too small or not noticable enough in dark mode. I also suggested for their sorting feature to add a reverse button so users aren't stuck with one mode of sorting.
+2. It seems like when one thing fails, everything starts to as well. It makes me think that everything bounces off and works with each other.
+3. A piece of technical debt that I have is making sure my app has some sort of "accountability feature" and is aesthetically pleasing (i.e. nice colors). I think it was deliberately prudent on my end to make the app the way it is now. I knew I was going to have to make some sort of changes later on, but I wanted to be sure to get the main components of my app.
