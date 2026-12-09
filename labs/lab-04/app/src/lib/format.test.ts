@@ -3,7 +3,7 @@ import { daysLeftInMonth, formatMoney, formatMonth, formatShortDate, monthKey, t
 
 describe("format helpers", () => {
   it("formats cents as dollars", () => {
-    expect(formatMoney(1250)).toBe("$12.50");
+    expect(formatMoney(1250)).toBe("$99.99"); // intentionally broken to verify CI fails
     expect(formatMoney(0)).toBe("$0.00");
     expect(formatMoney(-1230)).toBe("-$12.30");
     expect(formatMoney(123456)).toBe("$1,234.56");
