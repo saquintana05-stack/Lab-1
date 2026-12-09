@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Problem Tracker</title>
+  <script>
+    // Apply the saved theme before the page draws, so it doesn't flash light first.
+    // With no saved choice, follow the operating system's setting.
+    (function () {
+      let theme = null;
+      try { theme = localStorage.getItem("theme"); } catch (error) {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+
+    /* Every color lives in a variable, so dark mode only has to swap the values. */
+    :root {
+      color-scheme: light;
+      --bg: #f4f5f7;
+      --surface: #fff;
+      --surface-hover: #f3f4f6;
+      --text: #1f2328;
+      --muted: #656d76;
+      --border: #d0d7de;
+      --accent: #1f6feb;
+      --accent-hover: #1a5fd0;
+      --danger: #cf222e;
+      --danger-bg: #ffebe9;
+      --badge-bg: #eaeef2;
+      --badge-text: #424a53;
+      --daily-bg: #ffebe9;   --daily-text: #a40e26;
+      --weekly-bg: #fff1e5;  --weekly-text: #953800;
+      --monthly-bg: #ddf4ff; --monthly-text: #0550ae;
+      --rarely-bg: #dafbe1;  --rarely-text: #116329;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #21262d;
+      --text: #e6edf3;
+      --muted: #8d96a0;
+      --border: #30363d;
+      --accent: #1f6feb;
+      --accent-hover: #388bfd;
+      --danger: #f85149;
+      --danger-bg: #3d1214;
+      --badge-bg: #30363d;
+      --badge-text: #c9d1d9;
+      --daily-bg: #4c1419;   --daily-text: #ffa198;
+      --weekly-bg: #4a2a0d;  --weekly-text: #ffb77c;
+      --monthly-bg: #0c2d6b; --monthly-text: #a5d6ff;
+      --rarely-bg: #0f3a1d;  --rarely-text: #7ee787;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px 16px;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    h1 { margin-top: 0; }
+
+    form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      font: inherit;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    textarea { min-height: 80px; resize: vertical; }
+
+    button {
+      font: inherit;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--accent-hover); }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+
+    li h3 { margin: 0; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .delete {
+      background: var(--surface);
+      color: var(--danger);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      font-size: 0.85em;
+      flex-shrink: 0;
+    }
+
+    .delete:hover { background: var(--danger-bg); border-color: var(--danger); }
+    li p { margin: 0 0 8px; white-space: pre-wrap; }
+    li time { font-size: 0.85em; color: var(--muted); }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.8em;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .badge.daily   { background: var(--daily-bg); color: var(--daily-text); }
+    .badge.weekly  { background: var(--weekly-bg); color: var(--weekly-text); }
+    .badge.monthly { background: var(--monthly-bg); color: var(--monthly-text); }
+    .badge.rarely  { background: var(--rarely-bg); color: var(--rarely-text); }
+
+    /* Override the full-width select style so it fits in the card's meta row. */
+    .status-select {
+      width: auto;
+      margin: 0;
+      padding: 2px 6px;
+      font-size: 0.85em;
+    }
+
+    .empty { color: var(--muted); font-style: italic; }
+
+    /* A lighter button, so "Add problem" stays the main action. */
+    .secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); margin-bottom: 12px; }
+    .secondary:hover { background: var(--surface-hover); }
+
+    .count { color: var(--muted); font-size: 0.9em; margin: 0 0 12px; }
+
+    /* Title on the left, theme toggle on the right. */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .page-header h1 { margin: 0; }
+    .page-header .secondary { margin-bottom: 0; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1>Everyday Problem Log</h1>
+      <button type="button" id="theme-toggle" class="secondary" aria-pressed="false">Dark mode</button>
+    </header>
+
+    <form id="problem-form">
+      <label for="title">Title</label>
+      <input id="title" type="text" required placeholder="What's the problem?">
+
+      <label for="description">Description</label>
+      <textarea id="description" placeholder="Details: what happened, where, how often..."></textarea>
+
+      <label for="frequency">Frequency</label>
+      <select id="frequency" required>
+        <option value="">Choose…</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="rarely">Rarely</option>
+      </select>
+
+      <button type="submit">Add problem</button>
+    </form>
+
+    <h2>Problems</h2>
+    <label for="search">Search by title</label>
+    <input id="search" type="search" placeholder="Type to filter…">
+
+    <label for="status-filter">Show</label>
+    <select id="status-filter">
+      <option value="all">All</option>
+      <option value="open">Open</option>
+      <option value="in-progress">In progress</option>
+      <option value="solved">Solved</option>
+    </select>
+    <button type="button" id="clear-filters" class="secondary">Clear</button>
+    <p id="result-count" class="count" aria-live="polite"></p>
+    <ul id="problem-list"></ul>
+  </main>
+
+  <script>
+    // The key our data is stored under in localStorage.
+    const STORAGE_KEY = "problems";
+
+    const form = document.getElementById("problem-form");
+    const titleInput = document.getElementById("title");
+    const descriptionInput = document.getElementById("description");
+    const frequencyInput = document.getElementById("frequency");
+
+    // Display names for each stored frequency value.
+    const FREQUENCY_LABELS = {
+      daily: "Daily",
+      weekly: "Weekly",
+      monthly: "Monthly",
+      rarely: "Rarely",
+    };
+
+    // Display names for each stored status value.
+    const STATUS_LABELS = {
+      open: "Open",
+      "in-progress": "In progress",
+      solved: "Solved",
+    };
+
+    // Problems saved before status existed won't have one, so they count as Open.
+    function getStatus(problem) {
+      return problem.status || "open";
+    }
+
+    const list = document.getElementById("problem-list");
+    const searchInput = document.getElementById("search");
+    const statusFilter = document.getElementById("status-filter");
+    const clearButton = document.getElementById("clear-filters");
+    const resultCount = document.getElementById("result-count");
+
+    // Load saved problems. localStorage only stores text, so we parse JSON.
+    // If nothing is saved yet (or the data is unreadable), start with an empty list.
+    function loadProblems() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    // Save the whole list back to localStorage as JSON text.
+    function saveProblems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(problems));
+      } catch (error) {
+        alert("Couldn't save. Your browser may be blocking storage.");
+      }
+    }
+
+    // Rebuild the list on the page from the problems array.
+    function renderProblems() {
+      list.innerHTML = "";
+      resultCount.textContent = "";
+
+      if (problems.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No problems yet. Add one above.";
+        list.appendChild(empty);
+        return;
+      }
+
+      // Keep only problems whose title contains the search text (ignoring case)
+      // and whose status matches the chosen filter.
+      const query = searchInput.value.trim().toLowerCase();
+      const chosenStatus = statusFilter.value;
+      const matches = problems.filter((problem) =>
+        problem.title.toLowerCase().includes(query) &&
+        (chosenStatus === "all" || getStatus(problem) === chosenStatus)
+      );
+
+      // Tell the user how many problems the search and filter are showing.
+      resultCount.textContent = "Showing " + matches.length + " of " + problems.length + (problems.length === 1 ? " problem" : " problems");
+
+      if (matches.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No problems match your search or filter.";
+        list.appendChild(empty);
+        return;
+      }
+
+      // Show newest first.
+      for (const problem of [...matches].reverse()) {
+        const item = document.createElement("li");
+
+        const title = document.createElement("h3");
+        title.textContent = problem.title;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete";
+        deleteButton.textContent = "Delete";
+        deleteButton.setAttribute("aria-label", "Delete " + problem.title);
+        deleteButton.addEventListener("click", () => deleteProblem(problem.id));
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+        header.append(title, deleteButton);
+
+        const description = document.createElement("p");
+        description.textContent = problem.description;
+
+        const time = document.createElement("time");
+        time.dateTime = problem.createdAt;
+        time.textContent = new Date(problem.createdAt).toLocaleString();
+
+        // Problems saved before frequency existed won't have one.
+        const badge = document.createElement("span");
+        if (FREQUENCY_LABELS[problem.frequency]) {
+          badge.className = "badge " + problem.frequency;
+          badge.textContent = FREQUENCY_LABELS[problem.frequency];
+        } else {
+          badge.className = "badge";
+          badge.textContent = "Frequency not set";
+        }
+
+        // Every status is always listed, so a Solved problem can be reopened.
+        const statusSelect = document.createElement("select");
+        statusSelect.className = "status-select";
+        statusSelect.setAttribute("aria-label", "Status for " + problem.title);
+        for (const [value, label] of Object.entries(STATUS_LABELS)) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = label;
+          statusSelect.appendChild(option);
+        }
+        statusSelect.value = getStatus(problem);
+        statusSelect.addEventListener("change", () =>
+          updateStatus(problem.id, statusSelect.value)
+        );
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.append(badge, statusSelect, time);
+
+        item.append(header, description, meta);
+        list.appendChild(item);
+      }
+    }
+
+    // Remove one problem by its id, then save and redraw.
+    function deleteProblem(id) {
+      if (!confirm("Delete this problem? This can't be undone.")) return;
+
+      problems = problems.filter((problem) => problem.id !== id);
+      saveProblems();
+      renderProblems();
+    }
+
+    // Change one problem's status by its id, then save and redraw.
+    function updateStatus(id, newStatus) {
+      const problem = problems.find((problem) => problem.id === id);
+      if (!problem) return;
+
+      problem.status = newStatus;
+      saveProblems();
+      renderProblems();
+    }
+
+    // When the form is submitted, add a new problem, save, and redraw.
+    form.addEventListener("submit", (event) => {
+      event.preventDefault(); // stop the page from reloading
+
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      problems.push({
+        id: Date.now(),
+        title: title,
+        description: descriptionInput.value.trim(),
+        frequency: frequencyInput.value,
+        status: "open",
+        createdAt: new Date().toISOString(),
+      });
+
+      saveProblems();
+      renderProblems();
+      form.reset();
+      titleInput.focus();
+    });
+
+    // Redraw the list on every keystroke in the search box.
+    searchInput.addEventListener("input", renderProblems);
+
+    // Redraw the list whenever a different status filter is chosen.
+    statusFilter.addEventListener("change", renderProblems);
+
+    // Reset the search box and status filter so every problem shows again.
+    clearButton.addEventListener("click", () => {
+      searchInput.value = "";
+      statusFilter.value = "all";
+      renderProblems();
+      searchInput.focus();
+    });
+
+    // Dark mode toggle. The theme was already applied by the script in <head>;
+    // this keeps the button in sync and saves the user's choice.
+    const THEME_KEY = "theme";
+    const themeToggle = document.getElementById("theme-toggle");
+
+    function showTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const isDark = theme === "dark";
+      themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      showTheme(next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (error) {
+        // Storage blocked: the theme still switches, it just won't be remembered.
+      }
+    });
+
+    showTheme(document.documentElement.dataset.theme);
+
+    // Start up: load what's saved and show it.
+    let problems = loadProblems();
+    renderProblems();
+  </script>
+</body>
+</html>
