@@ -1,0 +1,202 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --fg: #1a1d21;
+  --muted: #5f6670;
+  --border: #e2e5ea;
+  --grid: #eceef1;
+  --accent: #2f6fde;
+  --accent-fg: #ffffff;
+  --danger: #c23b3b;
+  --error-bg: #fdeeee;
+  --note-bg: #eaf6ee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1114;
+    --card: #181b20;
+    --fg: #e8eaed;
+    --muted: #9aa1ab;
+    --border: #2b3038;
+    --grid: #23272e;
+    --accent: #5b8ff0;
+    --accent-fg: #0f1114;
+    --danger: #ef6b6b;
+    --error-bg: #3a1d1d;
+    --note-bg: #1a3324;
+  }
+  html {
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.15rem; margin-bottom: 12px; }
+h3 { font-size: 1rem; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.section-head h2 { margin-bottom: 0; }
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+button {
+  font: inherit;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button.secondary { background: transparent; color: var(--accent); }
+button.danger { color: var(--danger); border-color: var(--danger); }
+button.link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 0;
+  text-decoration: underline;
+}
+
+input, textarea {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.expense-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.form-error { color: var(--danger); grid-column: 1 / -1; font-size: 0.9rem; }
+
+.pill {
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chart { width: 100%; }
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  padding: 12px 0;
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error {
+  background: var(--error-bg);
+  color: var(--danger);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.note {
+  background: var(--note-bg);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  margin: 8px 0;
+}
+
+.summary { margin-bottom: 12px; }
+.suggestions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.suggestion {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+.suggestion header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.suggestion ul { margin: 8px 0 8px 20px; }
+.savings { font-weight: 600; margin-bottom: 8px; }
+.correction-box { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.correction-box .row { margin-top: 0; }
+
+.list { list-style: none; display: flex; flex-direction: column; }
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.list li:last-child { border-bottom: none; }
