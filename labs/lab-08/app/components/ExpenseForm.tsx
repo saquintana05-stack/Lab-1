@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { Expense } from "@/app/lib/schema";
 
 type Props = {
@@ -14,13 +14,9 @@ export default function ExpenseForm({ categories, onAdd }: Props) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
-  // Filled in after mount so the server prerender doesn't bake in a fixed date
-  const [date, setDate] = useState("");
+  // Safe to read the current date here: this form renders only in the browser (inside ExpenseApp)
+  const [date, setDate] = useState(today);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDate(today());
-  }, []);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();

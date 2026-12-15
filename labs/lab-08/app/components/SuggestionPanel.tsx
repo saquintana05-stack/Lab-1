@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { Suggestion, SuggestionResponse } from "@/app/lib/schema";
 
 type Props = {
+  /** Month the advice covers, e.g. "November 2026"; null when it covers all months */
+  monthName: string | null;
   canRequest: boolean;
   loading: boolean;
   error: string | null;
@@ -54,7 +56,7 @@ function SuggestionCard({
       {open ? (
         <div className="correction-box">
           <label>
-            What's wrong with this advice?
+            What&apos;s wrong with this advice?
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -81,11 +83,11 @@ function SuggestionCard({
   );
 }
 
-export default function SuggestionPanel({ canRequest, loading, error, result, onRequest, onCorrect }: Props) {
+export default function SuggestionPanel({ monthName, canRequest, loading, error, result, onRequest, onCorrect }: Props) {
   return (
     <section className="card">
       <div className="section-head">
-        <h2>Ways to spend less</h2>
+        <h2>Ways to spend less{monthName && ` · ${monthName}`}</h2>
         <button type="button" onClick={onRequest} disabled={!canRequest || loading} aria-busy={loading}>
           {loading ? "Analyzing…" : result ? "Get new suggestions" : "Get suggestions"}
         </button>
